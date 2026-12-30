@@ -64,7 +64,7 @@ h1{font-size:clamp(25px,3.3vw,40px)}
 <div class="top">
 <div>
 <h1>Лаунчер для Minecraft</h1>
-<p class="lead">Скачайте установщик, откройте его, и MLauncher появится на вашем компьютере. Версия 1.84 для Windows.</p>
+<p class="lead">Скачайте установщик, откройте его, и MLauncher появится на вашем компьютере. <span id="ver">Для Windows.</span></p>
 <a class="dl" href="#" data-dl aria-label="Скачать MLauncher">Скачать</a>
 <p class="msg" role="status"></p>
 </div>
@@ -124,15 +124,22 @@ footer small{display:block;margin-top:40px;font-size:14px;color:#dcb9bd}
 
 <script>
 {
-// ▼ Вставьте сюда прямую ссылку на установщик, например "https://example.com/MLauncher-Setup.exe"
-const DOWNLOAD_URL = "https://github.com/mlauncher-app/mlauncher-app.github.io/releases/latest/download/MLauncher-1.84-setup.exe";
+// Последняя версия берётся из релизов на GitHub: после нового релиза сайт менять не нужно
+const REPO = 'mlauncher-app/mlauncher-app.github.io';
+let DOWNLOAD_URL = `https://github.com/${REPO}/releases/latest`;
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : null).then(d => {
+  const f = d?.assets?.find(a => /setup\.exe$/i.test(a.name));
+  if (!f) return;
+  DOWNLOAD_URL = f.browser_download_url;
+  for (const a of document.querySelectorAll('[data-dl]')) a.href = DOWNLOAD_URL;
+  document.getElementById('ver').textContent = `Версия ${d.tag_name.replace(/^v/, '')} для Windows.`;
+}).catch(() => {});
 
 for (const a of document.querySelectorAll('[data-dl]')) {
-  if (DOWNLOAD_URL) { a.href = DOWNLOAD_URL; a.target = '_blank'; a.rel = 'noopener'; }
-  a.addEventListener('click', e => {
+  a.href = DOWNLOAD_URL; a.target = '_blank'; a.rel = 'noopener';
+  a.addEventListener('click', () => {
     const m = a.parentElement.querySelector('.msg');
-    if (DOWNLOAD_URL) m.textContent = 'Когда файл скачается, откройте его.';
-    else { e.preventDefault(); m.textContent = 'Установщик ещё не добавлен на сайт. Загляните чуть позже.'; }
+    m.textContent = 'Когда файл скачается, откройте его.';
   });
 }
 
